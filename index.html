@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Online Casino4 • Social Slots</title>
+  <meta name="description" content="Online Casino4 - Social slots game using virtual coins only (no real money gambling)." />
+  <style>
+    :root{
+      --bg:#070b18;
+      --card:#0f1630;
+      --muted:#9fb0da;
+      --text:#eef2ff;
+      --accent:#ff4fd8;
+      --accent2:#6d5cff;
+      --good:#2fe29b;
+      --warn:#ffcc66;
+      --bad:#ff5c7a;
+      --stroke:rgba(255,255,255,.10);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1000px 500px at 20% -10%, rgba(255,79,216,.25), transparent 60%),
+        radial-gradient(1000px 500px at 80% -10%, rgba(109,92,255,.25), transparent 60%),
+        radial-gradient(1200px 700px at 50% 120%, rgba(47,226,155,.12), transparent 60%),
+        var(--bg);
+    }
+    header{
+      max-width:1100px;
+      margin:0 auto;
+      padding:18px 18px 10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width: 240px;
+    }
+    .logo{
+      width:40px; height:40px;
+      border-radius:14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 16px 35px rgba(255,79,216,.25);
+      display:grid; place-items:center;
+      font-weight:900;
+    }
+    .brand h1{
+      margin:0;
+      font-size:16px;
+      letter-spacing:.2px;
+      line-height:1.1;
+    }
+    .brand small{ color:var(--muted); }
+    .pill{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--stroke);
+      font-variant-numeric: tabular-nums;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .pill span{ font-size:12px; color:var(--muted); }
+    .pill b{ font-size:14px; }
+    main{
+      max-width:1100px;
+      margin:0 auto;
+      padding:8px 18px 26px;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+    }
+    @media (max-width: 920px){ main{ grid-template-columns:1fr; } }
+    .card{
+      background: rgba(15,22,48,.88);
+      border:1px solid var(--stroke);
+      border-radius:18px;
+      box-shadow: 0 14px 40px rgba(0,0,0,.38);
+      overflow:hidden;
+    }
+    .card h2{ margin:0; padding:16px 16px 0; font-size:16px; }
+    .card p{ margin:0; padding:8px 16px 16px; color:var(--muted); font-size:13px; line-height:1.4; }
+    .wrap{ padding:16px; display:grid; gap:12px; }
+    .machine{
+      border-radius:18px;
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      padding:16px;
+      display:grid;
+      gap:12px;
+    }
+    .reels{
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap:10px;
+      padding:12px;
+      border-radius:14px;
+      background: rgba(0,0,0,.26);
+      border:1px solid rgba(255,255,255,.08);
+      min-height:140px;
+      align-items:center;
+    }
+    .reel{
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      padding:10px 8px;
+      display:grid;
+      gap:8px;
+      height:120px;
+    }
+    .cell{
+      height:32px;
+      display:grid;
+      place-items:center;
+      font-size:20px;
+      border-radius:10px;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.06);
+      user-select:none;
+    }
+    .cell.win{
+      outline: 2px solid rgba(47,226,155,.85);
+      box-shadow: 0 0 0 3px rgba(47,226,155,.14);
+    }
+    .status{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      padding:10px 12px;
+      border-radius:14px;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .msg{ color:var(--muted); font-size:13px; }
+    .result{ font-weight:900; font-variant-numeric: tabular-nums; }
+    .good{ color:var(--good); }
+    .warn{ color:var(--warn); }
+    .bad{ color:var(--bad); }
+
+    .controls{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap:10px;
+      align-items:end;
+    }
+    @media (max-width: 520px){ .controls{ grid-template-columns:1fr; } }
+    label{ display:block; font-size:12px; color:var(--muted); margin:0 0 6px; }
+    .row{
+      display:flex; gap:8px; align-items:center;
+      border-radius:14px;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.08);
+      padding:10px 10px;
+    }
+    input[type="range"]{ width:100%; }
+    .btn{
+      width:100%;
+      border:none;
+      border-radius:14px;
+      padding:12px 12px;
+      background: linear-gradient(180deg, rgba(255,79,216,1), rgba(109,92,255,1));
+      color:white;
+      font-weight:800;
+      cursor:pointer;
+      transition: transform .08s ease, filter .08s ease;
+      box-shadow: 0 12px 26px rgba(255,79,216,.22);
+    }
+    .btn:active{ transform: translateY(1px) scale(.99); filter: brightness(.98); }
+    .btn:disabled{ opacity:.55; cursor:not-allowed; box-shadow:none; }
+    .btn.secondary{
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow:none;
+      font-weight:700;
+    }
+    .paylines{
+      display:grid;
+      gap:6px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:11px;
+      padding:2px 6px;
+      border-radius:8px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      color: var(--text);
+    }
+
+    .side{ padding:16px; display:grid; gap:12px; }
+    .shop{ display:grid; gap:10px; }
+    .pack{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:12px;
+      border-radius:14px;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .pack b{ font-size:14px; }
+    .pack small{ display:block; color:var(--muted); margin-top:2px; }
+    .mini{
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px dashed rgba(255,255,255,.14);
+      background: rgba(255,255,255,.03);
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.4;
+    }
+    footer{
+      max-width:1100px;
+      margin:0 auto;
+      padding:14px 18px 22px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.45;
+    }
+    a{ color:#c6bbff; text-decoration:none; }
+    a:hover{ text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">C4</div>
+      <div>
+        <h1>Online Casino4</h1>
+        <small>Social Slots • Virtual coins only</small>
+      </div>
+    </div>
+
+    <div class="pill" aria-live="polite">
+      <span>Balance</span>
+      <b id="balance">10,000</b>
+      <span>coins</span>
+      <span>• Free spins</span>
+      <b id="freeSpins">0</b>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Slots</h2>
+      <p>Match symbols left-to-right on 3 paylines. Wild (🟡) substitutes. Scatter (⭐) awards free spins.</p>
+
+      <div class="wrap">
+        <div class="machine">
+          <div class="reels" id="reels" role="img" aria-label="Slot reels"></div>
+
+          <div class="status">
+            <div class="msg" id="message">Set your bet and spin. Tip: press <span class="kbd">Space</span>.</div>
+            <div class="result" id="lastWin">Last win: <span class="warn">0</span></div>
+          </div>
+
+          <div class="controls">
+            <div>
+              <label>Bet (coins)</label>
+              <div class="row">
+                <button class="btn secondary" id="betDown" type="button">−</button>
+                <b id="betText" style="min-width:70px;text-align:center;">100</b>
+                <button class="btn secondary" id="betUp" type="button">+</button>
+              </div>
+            </div>
+
+            <div>
+              <label>Auto-spins</label>
+              <div class="row">
+                <input type="range" id="autoRange" min="0" max="50" value="0" />
+                <b id="autoText" style="min-width:42px;text-align:right;">0</b>
+              </div>
+            </div>
+
+            <div style="display:grid; gap:10px;">
+              <button class="btn" id="spinBtn" type="button">SPIN</button>
+              <button class="btn secondary" id="claimDaily" type="button">Claim Daily Bonus</button>
+            </div>
+          </div>
+
+          <div class="paylines">
+            <div><b>Paylines:</b></div>
+            <div>1) Top row • 2) Middle row • 3) Bottom row</div>
+            <div>Wins count on contiguous matches starting from the leftmost reel.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="side">
+        <h2>Shop (Mock)</h2>
+        <p>These add virtual coins locally. Replace later with real payments for virtual goods only.</p>
+
+        <div class="shop">
+          <div class="pack">
+            <div>
+              <b>Starter Pack</b>
+              <small>+25,000 coins</small>
+            </div>
+            <button class="btn secondary" data-pack="25000" type="button">Add</button>
+          </div>
+          <div class="pack">
+            <div>
+              <b>Value Pack</b>
+              <small>+150,000 coins</small>
+            </div>
+            <button class="btn secondary" data-pack="150000" type="button">Add</button>
+          </div>
+          <div class="pack">
+            <div>
+              <b>Whale Pack</b>
+              <small>+1,000,000 coins</small>
+            </div>
+            <button class="btn secondary" data-pack="1000000" type="button">Add</button>
+          </div>
+        </div>
+
+        <div class="mini">
+          <b>Disclaimer:</b> Online Casino4 is a <b>social casino demo</b>. No real-money gambling, no withdrawals, no prizes,
+          and virtual coins have no cash value.
+        </div>
+
+        <div class="mini">
+          <b>How to win:</b> Match 3+ symbols on a payline. Wild (🟡) substitutes. Get 3+ scatters (⭐) anywhere to earn free spins.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <b>Online Casino4</b> is for entertainment only. Virtual currency has no cash value. If you later add accounts,
+    analytics, or purchases, use server-side verification and follow platform policies.
+  </footer>
+
+  <script>
+    // -------- Social Slots (client-side demo) --------
+    const SYMBOLS = [
+      { s: "🍒", w: 22, pay: {3: 4, 4: 10, 5: 25} },
+      { s: "🍋", w: 22, pay: {3: 4, 4: 10, 5: 25} },
+      { s: "🔔", w: 16, pay: {3: 6, 4: 16, 5: 40} },
+      { s: "💎", w: 10, pay: {3: 10, 4: 30, 5: 90} },
+      { s: "👑", w: 7,  pay: {3: 14, 4: 45, 5: 140} },
+      { s: "🃏", w: 5,  pay: {3: 18, 4: 60, 5: 200} }, // premium
+      { s: "🟪", w: 6,  pay: {3: 8, 4: 22, 5: 60} },  // filler
+      { s: "⭐", w: 5,  scatter: true },              // scatter => free spins
+      { s: "🟡", w: 7,  wild: true, pay: {3: 12, 4: 40, 5: 120} } // wild
+    ];
+
+    const REELS = 5, ROWS = 3;
+
+    // 3 straight paylines: top, middle, bottom
+    const PAYLINES = [
+      [0,0,0,0,0],
+      [1,1,1,1,1],
+      [2,2,2,2,2],
+    ];
+
+    const storage = {
+      get(key, fallback){
+        const v = localStorage.getItem(key);
+        if (v === null || v === undefined) return fallback;
+        try { return JSON.parse(v); } catch { return fallback; }
+      },
+      set(key, value){ localStorage.setItem(key, JSON.stringify(value)); }
+    };
+
+    let balance = storage.get("c4_balance", 10000);
+    let bet = storage.get("c4_bet", 100);
+    let freeSpins = storage.get("c4_freeSpins", 0);
+    let spinning = false;
+
+    const els = {
+      reels: document.getElementById("reels"),
+      balance: document.getElementById("balance"),
+      betText: document.getElementById("betText"),
+      betUp: document.getElementById("betUp"),
+      betDown: document.getElementById("betDown"),
+      spinBtn: document.getElementById("spinBtn"),
+      message: document.getElementById("message"),
+      lastWin: document.getElementById("lastWin"),
+      autoRange: document.getElementById("autoRange"),
+      autoText: document.getElementById("autoText"),
+      claimDaily: document.getElementById("claimDaily"),
+      freeSpins: document.getElementById("freeSpins"),
+    };
+
+    function fmt(n){ return n.toLocaleString(); }
+
+    function weightedPick(){
+      const total = SYMBOLS.reduce((a,x)=>a+x.w,0);
+      let r = Math.random() * total;
+      for (const x of SYMBOLS){
+        r -= x.w;
+        if (r <= 0) return x;
+      }
+      return SYMBOLS[0];
+    }
+
+    function makeGrid(){
+      // grid[row][reel]
+      return Array.from({length: ROWS}, () =>
+        Array.from({length: REELS}, () => weightedPick())
+      );
+    }
+
+    function renderGrid(grid, wins = new Set()){
+      els.reels.innerHTML = "";
+      for (let c = 0; c < REELS; c++){
+        const reel = document.createElement("div");
+        reel.className = "reel";
+        for (let r = 0; r < ROWS; r++){
+          const cell = document.createElement("div");
+          const key = `${r}:${c}`;
+          cell.className = "cell" + (wins.has(key) ? " win" : "");
+          cell.textContent = grid[r][c].s;
+          reel.appendChild(cell);
+        }
+        els.reels.appendChild(reel);
+      }
+    }
+
+    function countScatters(grid){
+      let sc = 0;
+      for (let r=0;r<ROWS;r++){
+        for (let c=0;c<REELS;c++){
+          if (grid[r][c].scatter) sc++;
+        }
+      }
+      return sc;
+    }
+
+    function evaluatePayline(grid, lineIdx){
+      const line = PAYLINES[lineIdx];
+      const symbols = [];
+      for (let c=0;c<REELS;c++) symbols.push(grid[line[c]][c]);
+
+      // target = first non-wild, otherwise wild
+      let target = null;
+      for (const sym of symbols){
+        if (!sym.wild){ target = sym; break; }
+      }
+      if (!target) target = symbols[0];
+
+      // contiguous match count from left (target or wild)
+      let count = 0;
+      for (const sym of symbols){
+        if (sym.wild || sym.s === target.s) count++;
+        else break;
+      }
+
+      const pay = (target.pay && target.pay[count]) ? target.pay[count] : 0;
+      const cells = [];
+      if (pay > 0){
+        for (let c=0;c<count;c++){
+          const r = line[c];
+          cells.push(`${r}:${c}`);
+        }
+      }
+      return { count, pay, cells, target: target.s };
+    }
+
+    function evaluateSpin(grid, betAmount){
+      let totalWin = 0;
+      const winCells = new Set();
+      const winLines = [];
+
+      for (let i=0;i<PAYLINES.length;i++){
+        const res = evaluatePayline(grid, i);
+        if (res.pay > 0){
+          // scale with bet for a nicer economy
+          const win = Math.floor(res.pay * Math.max(1, betAmount / 10));
+          totalWin += win;
+          res.cells.forEach(k => winCells.add(k));
+          winLines.push({ line: i+1, symbol: res.target, count: res.count, win });
+        }
+      }
+
+      const scatters = countScatters(grid);
+      let awardedFreeSpins = 0;
+      if (scatters >= 3){
+        awardedFreeSpins = scatters === 3 ? 5 : scatters === 4 ? 10 : 15;
+      }
+
+      return { totalWin, winCells, winLines, scatters, awardedFreeSpins };
+    }
+
+    function persist(){
+      storage.set("c4_balance", balance);
+      storage.set("c4_bet", bet);
+      storage.set("c4_freeSpins", freeSpins);
+    }
+
+    function updateUI(){
+      els.balance.textContent = fmt(balance);
+      els.betText.textContent = fmt(bet);
+      els.autoText.textContent = els.autoRange.value;
+      els.freeSpins.textContent = fmt(freeSpins);
+      persist();
+    }
+
+    function setMessage(html, tone=""){
+      els.message.innerHTML = tone ? `<span class="${tone}">${html}</span>` : html;
+    }
+
+    async function animateSpin(finalGrid){
+      const frames = 12;
+      for (let i=0;i<frames;i++){
+        renderGrid(makeGrid());
+        await new Promise(r => setTimeout(r, 35 + i*4));
+      }
+      renderGrid(finalGrid);
+    }
+
+    function canSpin(){
+      if (freeSpins > 0) return true;
+      return balance >= bet;
+    }
+
+    async function spinOnce(){
+      if (spinning) return;
+      if (!canSpin()){
+        setMessage("Not enough coins. Use the Shop or claim the daily bonus.", "bad");
+        return;
+      }
+
+      spinning = true;
+      els.spinBtn.disabled = true;
+
+      const usingFreeSpin = freeSpins > 0;
+      if (usingFreeSpin){
+        freeSpins -= 1;
+        setMessage(`Free Spin used! (${fmt(freeSpins)} left)`, "warn");
+      } else {
+        balance -= bet;
+        setMessage(`Spinning… Bet ${fmt(bet)} coins`, "");
+      }
+      updateUI();
+
+      const grid = makeGrid();
+      await animateSpin(grid);
+
+      const res = evaluateSpin(grid, bet);
+      renderGrid(grid, res.winCells);
+
+      if (res.totalWin > 0){
+        balance += res.totalWin;
+        document.getElementById("lastWin").innerHTML =
+          `Last win: <span class="good">${fmt(res.totalWin)}</span>`;
+        setMessage(`WIN! +${fmt(res.totalWin)} coins`, "good");
+      } else {
+        document.getElementById("lastWin").innerHTML =
+          `Last win: <span class="warn">0</span>`;
+        setMessage("No win. Try again!", "");
+      }
+
+      if (res.awardedFreeSpins > 0){
+        freeSpins += res.awardedFreeSpins;
+        setMessage(`Scatter bonus! ⭐ +${res.awardedFreeSpins} free spins`, "good");
+      }
+
+      updateUI();
+      spinning = false;
+      els.spinBtn.disabled = false;
+    }
+
+    async function autoSpin(count){
+      for (let i=0;i<count;i++){
+        if (!canSpin()) break;
+        await spinOnce();
+        await new Promise(r => setTimeout(r, 180));
+      }
+    }
+
+    function claimDailyBonus(){
+      const today = new Date().toISOString().slice(0,10);
+      const last = storage.get("c4_daily", "");
+      if (last === today){
+        setMessage("Daily bonus already claimed today.", "warn");
+        return;
+      }
+      storage.set("c4_daily", today);
+      const bonus = 5000;
+      balance += bonus;
+      updateUI();
+      setMessage(`Daily bonus claimed: +${fmt(bonus)} coins`, "good");
+    }
+
+    // Events
+    els.betUp.addEventListener("click", () => { bet = Math.min(100000, bet + 50); updateUI(); });
+    els.betDown.addEventListener("click", () => { bet = Math.max(50, bet - 50); updateUI(); });
+
+    els.spinBtn.addEventListener("click", async () => {
+      const auto = parseInt(els.autoRange.value, 10);
+      if (auto > 0){
+        els.autoRange.value = "0";
+        updateUI();
+        await autoSpin(auto);
+      } else {
+        await spinOnce();
+      }
+    });
+
+    els.autoRange.addEventListener("input", updateUI);
+    els.claimDaily.addEventListener("click", claimDailyBonus);
+
+    document.querySelectorAll("[data-pack]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const amt = parseInt(btn.getAttribute("data-pack"), 10);
+        balance += amt;
+        updateUI();
+        setMessage(`Added ${fmt(amt)} coins. (Mock shop)`, "good");
+      });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space"){
+        e.preventDefault();
+        if (!spinning) els.spinBtn.click();
+      }
+    });
+
+    // Initial render
+    updateUI();
+    renderGrid(makeGrid());
+  </script>
+</body>
+</html>
